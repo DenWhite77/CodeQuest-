@@ -2,7 +2,6 @@ import logging
 from typing import List, Dict, Any
 
 from sqlalchemy import select
-from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from src.database.models import Task, Topic
@@ -48,7 +47,10 @@ class TaskSaver:
         self.session.flush()
 
         # 3. Загружаем все темы в словарь для быстрого доступа (name -> Topic object)
-        topics_map = {t.name: t for t in self.session.execute(select(Topic)).scalars().all()}
+        topics_map = {
+            t.name: t
+            for t in self.session.execute(select(Topic)).scalars().all()
+        }
 
         # 4. Сохраняем задачи
         # Используем PostgreSQL-специфичный INSERT ... ON CONFLICT DO UPDATE
@@ -68,12 +70,13 @@ class TaskSaver:
             }
 
             # Находим объекты тем для этой задачи
-            task_topics_objs = [topics_map[name] for name in t["topics"] if name in topics_map]
+            task_topics_objs = [
+                topics_map[name] for name in t["topics"] if name in topics_map
+            ]
 
             # Ищем задачу в БД
             stmt = select(Task).where(
-                Task.contest_id == t["contest_id"],
-                Task.index == t["index"]
+                Task.contest_id == t["contest_id"], Task.index == t["index"]
             )
             existing_task = self.session.execute(stmt).scalar_one_or_none()
 

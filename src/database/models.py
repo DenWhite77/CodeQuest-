@@ -9,6 +9,7 @@ class Base(DeclarativeBase):
     Базовый класс для всех моделей SQLAlchemy.
     Использует декларативный стиль (SQLAlchemy 2.0).
     """
+
     pass
 
 
@@ -18,8 +19,14 @@ class Base(DeclarativeBase):
 task_topics = Table(
     "task_topics",
     Base.metadata,
-    Column("task_id", ForeignKey("tasks.id", ondelete="CASCADE"), primary_key=True),
-    Column("topic_id", ForeignKey("topics.id", ondelete="CASCADE"), primary_key=True),
+    Column(
+        "task_id", ForeignKey("tasks.id", ondelete="CASCADE"), primary_key=True
+    ),
+    Column(
+        "topic_id",
+        ForeignKey("topics.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
 )
 
 
@@ -27,6 +34,7 @@ class Task(Base):
     """
     Модель задачи с сайта Codeforces.
     """
+
     __tablename__ = "tasks"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -50,17 +58,21 @@ class Task(Base):
     topics: Mapped[List["Topic"]] = relationship(
         secondary=task_topics,
         back_populates="tasks",
-        lazy="selectin"  # Позволяет сразу подгружать темы при запросе задачи
+        lazy="selectin",  # Позволяет сразу подгружать темы при запросе задачи
     )
 
     def __repr__(self) -> str:
-        return f"<Task(contest_id={self.contest_id}, index={self.index}, name={self.name})>"
+        return (
+            f"<Task(contest_id={self.contest_id}, "
+            f"index={self.index}, name={self.name})>"
+        )
 
 
 class Topic(Base):
     """
     Модель темы (тега) задачи. Например: "математика", "графы", "жадные алгоритмы".
     """
+
     __tablename__ = "topics"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -70,9 +82,7 @@ class Topic(Base):
 
     # Обратная связь с задачами
     tasks: Mapped[List["Task"]] = relationship(
-        secondary=task_topics,
-        back_populates="topics",
-        lazy="selectin"
+        secondary=task_topics, back_populates="topics", lazy="selectin"
     )
 
     def __repr__(self) -> str:

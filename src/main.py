@@ -8,7 +8,10 @@ from src.parser.saver import TaskSaver
 from src.config import settings
 
 # Настройка логирования
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+)
 logger = logging.getLogger(__name__)
 
 
@@ -26,7 +29,9 @@ def run_parsing_job():
             saver.save_tasks(tasks)
             logger.info("Плановый парсинг успешно завершен.")
         else:
-            logger.warning("Не удалось получить задачи. Пропускаем обновление.")
+            logger.warning(
+                "Не удалось получить задачи. Пропускаем обновление."
+            )
     except Exception as e:
         logger.error(f"Ошибка во время планового парсинга: {e}")
     finally:
@@ -43,11 +48,15 @@ def main():
 
     # Настраиваем планировщик
     scheduler = BackgroundScheduler()
-    scheduler.add_job(run_parsing_job, 'interval', hours=settings.PARSER_INTERVAL_HOURS)
+    scheduler.add_job(
+        run_parsing_job, "interval", hours=settings.PARSER_INTERVAL_HOURS
+    )
     scheduler.start()
 
     print("=== ПЛАНИРОВЩИК ЗАПУЩЕН, ЖДЕМ ===")
-    logger.info(f"Планировщик запущен. Интервал: {settings.PARSER_INTERVAL_HOURS} час(ов).")
+    logger.info(
+        f"Планировщик запущен. Интервал: {settings.PARSER_INTERVAL_HOURS} час(ов)."
+    )
 
     try:
         # Бесконечный цикл, чтобы программа не завершалась

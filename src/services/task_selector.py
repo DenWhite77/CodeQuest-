@@ -8,10 +8,7 @@ logger = logging.getLogger(__name__)
 
 
 def get_tasks_by_topic_and_difficulty(
-        db: Session,
-        topic_id: int,
-        difficulty: int,
-        limit: int = 10
+    db: Session, topic_id: int, difficulty: int, limit: int = 10
 ) -> List[Task]:
     """
     Подбирает задачи по теме и сложности,
@@ -40,5 +37,8 @@ def get_tasks_by_topic_and_difficulty(
         if len(selected_tasks) >= limit:
             break
 
-    logger.info(f"Найдено {len(selected_tasks)} задач для темы {topic_id} и сложности {difficulty}")
+    logger.info(
+        f"Найдено {len(selected_tasks)} задач для темы {topic_id} "
+        f"и сложности {difficulty}"
+    )
     return selected_tasks
