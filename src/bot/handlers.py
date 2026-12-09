@@ -15,6 +15,7 @@ router = Router()
 
 class SearchStates(StatesGroup):
     """Состояния для пошагового поиска."""
+
     waiting_for_topic = State()
     waiting_for_difficulty = State()
 
@@ -46,10 +47,18 @@ async def cmd_find(message: types.Message, state: FSMContext):
         keyboard_buttons = []
         for i in range(0, len(topics), 2):
             row = []
-            row.append(types.InlineKeyboardButton(text=topics[i].name, callback_data=f"topic_{topics[i].id}"))
+            row.append(
+                types.InlineKeyboardButton(
+                    text=topics[i].name, callback_data=f"topic_{topics[i].id}"
+                )
+            )
             if i + 1 < len(topics):
                 row.append(
-                    types.InlineKeyboardButton(text=topics[i + 1].name, callback_data=f"topic_{topics[i + 1].id}"))
+                    types.InlineKeyboardButton(
+                        text=topics[i + 1].name,
+                        callback_data=f"topic_{topics[i + 1].id}",
+                    )
+                )
             keyboard_buttons.append(row)
 
         keyboard = types.InlineKeyboardMarkup(inline_keyboard=keyboard_buttons)
@@ -61,7 +70,9 @@ async def cmd_find(message: types.Message, state: FSMContext):
 
 
 @router.callback_query(F.data.startswith("topic_"))
-async def process_topic_selection(callback: types.CallbackQuery, state: FSMContext):
+async def process_topic_selection(
+    callback: types.CallbackQuery, state: FSMContext
+):
     """Обрабатывает выбор темы и запрашивает сложность."""
     topic_id = int(callback.data.split("_")[1])
 
@@ -72,18 +83,28 @@ async def process_topic_selection(callback: types.CallbackQuery, state: FSMConte
     difficulties = [800, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2400]
     keyboard = types.InlineKeyboardMarkup(
         inline_keyboard=[
-            [types.InlineKeyboardButton(text=str(d), callback_data=f"diff_{d}")]
+            [
+                types.InlineKeyboardButton(
+                    text=str(d), callback_data=f"diff_{d}"
+                )
+            ]
             for d in difficulties
         ]
     )
 
-    await callback.message.edit_text("Выберите сложность:", reply_markup=keyboard)
+    await callback.message.edit_text(
+        "Выберите сложность:", reply_markup=keyboard
+    )
     await state.set_state(SearchStates.waiting_for_difficulty)
     await callback.answer()
 
 
-@router.callback_query(F.data.startswith("diff_"), SearchStates.waiting_for_difficulty)
-async def process_difficulty_selection(callback: types.CallbackQuery, state: FSMContext):
+@router.callback_query(
+    F.data.startswith("diff_"), SearchStates.waiting_for_difficulty
+)
+async def process_difficulty_selection(
+    callback: types.CallbackQuery, state: FSMContext
+):
     """Обрабатывает выбор сложности и выдает подборку задач."""
     difficulty = int(callback.data.split("_")[1])
     data = await state.get_data()
@@ -92,16 +113,24 @@ async def process_difficulty_selection(callback: types.CallbackQuery, state: FSM
     db = SessionLocal()
     try:
         # Получаем подборку задач через наш сервис
-        tasks = get_tasks_by_topic_and_difficulty(db, topic_id, difficulty, limit=10)
+        tasks = get_tasks_by_topic_and_difficulty(
+            db, topic_id, difficulty, limit=10
+        )
 
         if not tasks:
-            await callback.message.edit_text("😔 Задач с такими параметрами не найдено. Попробуйте другие.")
+            await callback.message.edit_text(
+                "😔 Задач с такими параметрами не найдено. Попробуйте другие."
+            )
             return
 
-        # Формируем сообщение со списком задач
-        response_text = f"📋 Подборка задач (Тема ID: {topic_id}, Сложность: {difficulty}):\n\n"
+        response_text = (
+            f"📋 Подборка задач (Тема ID: {topic_id}, "
+            f"Сложность: {difficulty}):\n\n"
+        )
         for t in tasks:
-            response_text += f"🔹 {t.name} (Контест: {t.contest_id}, {t.index})\n"
+            response_text += (
+                f"🔹 {t.name} (Контест: {t.contest_id}, {t.index})\n"
+            )
 
         await callback.message.edit_text(response_text)
     finally:
@@ -117,13 +146,18 @@ async def cmd_search(message: types.Message):
     query = message.text.replace("/search", "").strip()
 
     if not query:
-        await message.answer("Пожалуйста, укажите название задачи после команды. Пример: `/search Watermelon`")
+        await message.answer(
+            "Пожалуйста, укажите название задачи после команды. "
+            "Пример: `/search Watermelon`"
+        )
         return
 
     db = SessionLocal()
     try:
         # Ищем задачи по названию (регистронезависимо)
-        tasks = db.query(Task).filter(Task.name.ilike(f"%{query}%")).limit(5).all()
+        tasks = (
+            db.query(Task).filter(Task.name.ilike(f"%{query}%")).limit(5).all()
+        )
 
         if not tasks:
             await message.answer(f"По запросу «{query}» ничего не найдено.")

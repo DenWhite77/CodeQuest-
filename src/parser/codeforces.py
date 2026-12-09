@@ -29,7 +29,10 @@ class CodeforcesParser:
             data = response.json()
 
             if data.get("status") != "OK":
-                logger.error(f"Ошибка API Codeforces: {data.get('comment', 'Неизвестная ошибка')}")
+                logger.error(
+                    f"Ошибка API Codeforces: "
+                    f"{data.get('comment', 'Неизвестная ошибка')}"
+                )
                 return []
 
             result = data.get("result", {})
@@ -57,14 +60,16 @@ class CodeforcesParser:
                 # Извлекаем сложность (rating). Если нет, ставим 0 или пропускаем
                 difficulty = p.get("rating", 0)
 
-                parsed_tasks.append({
-                    "contest_id": contest_id,
-                    "index": index,
-                    "name": p.get("name", ""),
-                    "difficulty": difficulty,
-                    "solved_count": solved_count,
-                    "topics": p.get("tags", [])
-                })
+                parsed_tasks.append(
+                    {
+                        "contest_id": contest_id,
+                        "index": index,
+                        "name": p.get("name", ""),
+                        "difficulty": difficulty,
+                        "solved_count": solved_count,
+                        "topics": p.get("tags", []),
+                    }
+                )
 
             logger.info(f"Успешно обработано {len(parsed_tasks)} задач.")
             return parsed_tasks

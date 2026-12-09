@@ -23,7 +23,9 @@ def test_selector_filters_by_unique_contest():
     mock_order.all.return_value = [task1, task2, task3]
 
     # Вызываем нашу функцию
-    result = get_tasks_by_topic_and_difficulty(mock_db, topic_id=1, difficulty=800)
+    result = get_tasks_by_topic_and_difficulty(
+        mock_db, topic_id=1, difficulty=800
+    )
 
     # Ожидаем, что в результате будет только 2 задачи (task1 и task3),
     # так как task2 из того же контеста, что и task1.
