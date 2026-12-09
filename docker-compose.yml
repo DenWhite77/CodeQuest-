@@ -1,2 +1,40 @@
 services:
-  
+  db:
+    image: postgres:16-alpine
+    container_name: codequest_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: codequest
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  bot:
+    build: .
+    container_name: codequest_bot
+    command: python -m src.bot.main
+    depends_on:
+      - db
+    env_file:
+      - .env
+    environment:
+      - DB_HOST=db
+    restart: unless-stopped
+
+  parser:
+    build: .
+    container_name: codequest_parser
+    command: python -m src.main
+    depends_on:
+      - db
+    env_file:
+      - .env
+    environment:
+      - DB_HOST=db
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
